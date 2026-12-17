@@ -1,3 +1,6 @@
+# Environment (rahasia lokal; gunakan .env.example sebagai template)
+/.env
+
 # Rust build artifacts
 /target/
 **/*.rs.bk
