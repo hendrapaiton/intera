@@ -1,7 +1,7 @@
 # Desain Platform Pembelajaran Intera — Rust SSR + React Islands
 
 - Tanggal: 2026-12-17
-- Status: Menunggu approval
+- Status: Disetujui pemilik (2026-12-17)
 - Pendekatan terpilih: Rust (Axum) SSR monolith + React Islands (Vite), konten offline pre-generated
 
 ## 1. Intent dan Masalah
@@ -224,7 +224,6 @@ Aturan validasi ingest (gagal = ingest ditolak, tidak ada penerbitan parsial):
 - `parts(id, version_id, part_id, label, description)` dan
   `quiz_questions(id, version_id, qid, type, prompt, correct_option_id, part_id, explanation)`,
   `quiz_options(question_id, option_id, text, sort_order)`
-- `lesson_progress(user_id, version_id, part_id, viewed_at)` unique per ketiganya.
 - `quiz_attempts(id, user_id, question_id, selected_option_id NULL, selected_part_id NULL, is_correct, created_at)`
   — tepat satu kolom terisi sesuai tipe soal; `quiz_questions` menyimpan
   `correct_option_id NULL` *atau* `correct_part_id`, tepat satu sesuai tipe.
