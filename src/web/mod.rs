@@ -2,26 +2,56 @@
 //! (login/register/logout dengan CSRF). Task berikutnya memperluas file
 //! ini (halaman SSR, API, static assets, middleware keamanan).
 
-use axum::extract::State;
-use axum::http::{HeaderMap, StatusCode, header};
+use axum::extract::{Path, Query, State};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
 use axum::{Form, Router};
 use serde::Deserialize;
+use tower_http::set_header::SetResponseHeaderLayer;
 
 use crate::auth::{
-    AuthError, Csrf, authenticate, cookie_value, delete_other_sessions, delete_session, hash_token,
-    login, register,
+    AuthError, AuthUser, Csrf, Session, authenticate, cookie_value, delete_other_sessions,
+    delete_session, hash_token, login, register,
 };
+use crate::content::{ManifestQuestion, sanitize_fragment};
+use crate::db;
 use crate::{AppConfig, AppState};
 
+pub mod dto;
+pub mod pages;
+
+const CSP_HEADER: &str = "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; style-src 'self' 'unsafe-inline'";
+
+async fn apply_csp(mut res: Response) -> Response {
+    res.headers_mut().insert(
+        header::CONTENT_SECURITY_POLICY,
+        HeaderValue::from_static(CSP_HEADER),
+    );
+    res
+}
+
 pub fn router(state: AppState) -> Router {
+    let assets = Router::new().fallback_service(
+        tower::ServiceBuilder::new()
+            .layer(SetResponseHeaderLayer::overriding(
+                header::CACHE_CONTROL,
+                HeaderValue::from_static("public, max-age=31536000, immutable"),
+            ))
+            .service(tower_http::services::ServeDir::new(
+                state.config.assets_dir.join("islands"),
+            )),
+    );
     Router::new()
         .route("/healthz", get(healthz))
         .route("/login", get(login_page).post(login_submit))
         .route("/register", get(register_page).post(register_submit))
         .route("/logout", post(logout_submit))
+        .route("/", get(catalog))
+        .route("/lessons/{slug}", get(lesson))
+        .nest_service("/assets/islands", assets)
         .with_state(state)
+        .layer(axum::middleware::map_response(apply_csp))
 }
 
 async fn healthz() -> &'static str {
@@ -93,28 +123,9 @@ fn verify_double_submit(headers: &HeaderMap, field_token: &str) -> bool {
     }
 }
 
-fn auth_page(title: &str, csrf_token: &str, fields: &str, submit_label: &str) -> String {
-    format!(
-        r#"<!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>{title} — Intera</title></head>
-<body><h1>{title}</h1>
-<form method="post">
-<input type="hidden" name="csrf_token" value="{csrf_token}">
-{fields}
-<button type="submit">{submit_label}</button>
-</form></body></html>"#
-    )
-}
-
 async fn login_page(State(state): State<AppState>) -> Response {
     let token = Csrf::issue();
-    let body = auth_page(
-        "Masuk",
-        &token,
-        r#"<label>Email <input type="email" name="email" required></label>
-<label>Kata sandi <input type="password" name="password" required></label>"#,
-        "Masuk",
-    );
+    let body = pages::login_page(&token);
     (
         [(
             header::SET_COOKIE,
@@ -127,14 +138,7 @@ async fn login_page(State(state): State<AppState>) -> Response {
 
 async fn register_page(State(state): State<AppState>) -> Response {
     let token = Csrf::issue();
-    let body = auth_page(
-        "Daftar",
-        &token,
-        r#"<label>Nama tampilan <input type="text" name="display_name" required></label>
-<label>Email <input type="email" name="email" required></label>
-<label>Kata sandi (minimal 12 karakter) <input type="password" name="password" required></label>"#,
-        "Daftar",
-    );
+    let body = pages::register_page(&token);
     (
         [(
             header::SET_COOKIE,
@@ -253,5 +257,135 @@ async fn logout_submit(
             clear_cookie_header(name, &state.config).parse().unwrap(),
         );
     }
+    res
+}
+
+fn redirect_login() -> Response {
+    Redirect::to("/login").into_response()
+}
+
+async fn session_from(state: &AppState, headers: &HeaderMap) -> Option<(AuthUser, Session)> {
+    let token = request_cookie(headers, "intera_session")?;
+    authenticate(&state.pool, token).await
+}
+
+#[derive(Debug, Deserialize)]
+struct CatalogQuery {
+    q: Option<String>,
+}
+
+async fn catalog(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Query(query): Query<CatalogQuery>,
+) -> Response {
+    let Some((user, _session)) = session_from(&state, &headers).await else {
+        return redirect_login();
+    };
+    let q = query.q.as_deref().unwrap_or_default();
+    match db::list_catalog(&state.pool, user.id, q).await {
+        Ok(lessons) => (
+            [(header::CACHE_CONTROL, "private, max-age=0, must-revalidate")],
+            Html(pages::catalog_page(q, &lessons)),
+        )
+            .into_response(),
+        Err(e) => text_response(StatusCode::INTERNAL_SERVER_ERROR, &format!("error: {e}")),
+    }
+}
+
+async fn lesson(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(slug): Path<String>,
+) -> Response {
+    let Some((user, _session)) = session_from(&state, &headers).await else {
+        return redirect_login();
+    };
+    let data = match db::get_lesson_page(&state.pool, &slug).await {
+        Ok(Some(d)) => d,
+        Ok(None) => return text_response(StatusCode::NOT_FOUND, "Lesson tidak ditemukan."),
+        Err(e) => return text_response(StatusCode::INTERNAL_SERVER_ERROR, &format!("error: {e}")),
+    };
+
+    let etag = format!("\"{}\"", data.content_sha256);
+    if headers
+        .get(header::IF_NONE_MATCH)
+        .and_then(|v| v.to_str().ok())
+        == Some(etag.as_str())
+    {
+        return Response::builder()
+            .status(StatusCode::NOT_MODIFIED)
+            .header(header::ETAG, etag)
+            .body(axum::body::Body::empty())
+            .unwrap();
+    }
+
+    let fragment_path = state
+        .config
+        .content_dir
+        .join(&data.file_rel_path)
+        .join("lesson.html");
+    let fragment_raw = match tokio::fs::read_to_string(&fragment_path).await {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!(
+                "fragmen lesson tidak terbaca ({}): {e}",
+                fragment_path.display()
+            );
+            return text_response(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Fragmen lesson tidak tersedia.",
+            );
+        }
+    };
+    // Sanitasi ulang saat baca (defense in depth).
+    let fragment = sanitize_fragment(&fragment_raw);
+
+    let (parts_viewed, parts_total, quiz_correct, quiz_total) =
+        match db::lesson_progress_counts(&state.pool, user.id, data.lesson_id, data.version_id)
+            .await
+        {
+            Ok(c) => c,
+            Err(e) => {
+                return text_response(StatusCode::INTERNAL_SERVER_ERROR, &format!("error: {e}"));
+            }
+        };
+
+    let svg_json = serde_json::to_string(&dto::svg_explorer_props(&data.manifest, data.version))
+        .unwrap_or_else(|_| "{}".to_string());
+    let quiz_json = serde_json::to_string(&dto::quiz_props(&data.manifest, data.version))
+        .unwrap_or_else(|_| "{}".to_string());
+    let prompts: Vec<String> = data
+        .manifest
+        .quiz
+        .iter()
+        .map(|q| match q {
+            ManifestQuestion::MultipleChoice { prompt, .. } => prompt.clone(),
+            ManifestQuestion::IdentifyPart { prompt, .. } => prompt.clone(),
+        })
+        .collect();
+    let logout_csrf = request_cookie(&headers, "intera_csrf").unwrap_or_default();
+
+    let body = pages::lesson_page(
+        &data.title,
+        &data.manifest.objectives,
+        parts_viewed,
+        parts_total,
+        quiz_correct,
+        quiz_total,
+        logout_csrf,
+        &fragment,
+        &svg_json,
+        &quiz_json,
+        &data.manifest.parts,
+        &prompts,
+    );
+    let mut res = Html(body).into_response();
+    res.headers_mut().insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("private, max-age=0, must-revalidate"),
+    );
+    res.headers_mut()
+        .insert(header::ETAG, HeaderValue::from_str(&etag).unwrap());
     res
 }
