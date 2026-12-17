@@ -18,6 +18,7 @@ use crate::content::{ManifestQuestion, sanitize_fragment};
 use crate::db;
 use crate::{AppConfig, AppState};
 
+pub mod api;
 pub mod dto;
 pub mod pages;
 
@@ -49,6 +50,9 @@ pub fn router(state: AppState) -> Router {
         .route("/logout", post(logout_submit))
         .route("/", get(catalog))
         .route("/lessons/{slug}", get(lesson))
+        .route("/api/progress/parts", post(api::record_part))
+        .route("/api/quiz/attempts", post(api::submit_attempt))
+        .route("/api/me/progress", get(api::me_progress))
         .nest_service("/assets/islands", assets)
         .with_state(state)
         .layer(axum::middleware::map_response(apply_csp))
