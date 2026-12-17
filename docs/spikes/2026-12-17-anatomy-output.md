@@ -189,3 +189,15 @@ untuk menutup dua Minor review Task 0 pertama — bukan lagi klaim tanpa log:
    ditetapkan sebagai syarat format output (Asumsi A1).
 4. Bentuk `manifest.json` riil vs skema §6.2 (nama field kuis `identify_part`,
    keberadaan `explanation`, `aliases`, `estimated_minutes`).
+
+## Konfirmasi CSP final untuk MVP (Task 9, 2026-12-17)
+
+CSP dikunci persis Global Constraints plan:
+`default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; style-src 'self' 'unsafe-inline'`.
+Pembuktian: `tests/security_test.rs` (header sama persis pada `/login` dan
+`/lessons/femur`, halaman lesson tanpa `<script>` dari konten) hijau dalam
+full suite 49/49, dan header yang sama teramati pada respons E2E Docker
+nyata (lihat `docs/runbook.md`). `'unsafe-inline'` pada `style-src`
+dipertahankan karena fixture membawa `style` inline (8 atribut, terverifikasi
+selamat lewat sanitizer) — perketatan hanya setelah contoh nyata membuktikan
+style bisa di-strip tanpa merusak tampilan.

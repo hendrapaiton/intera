@@ -15,5 +15,23 @@ services:
       timeout: 3s
       retries: 10
 
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://intera:intera@db:5432/intera
+      PORT: "3000"
+      CONTENT_DIR: /app/content
+      ASSETS_DIR: /app/web/dist
+      # Di produksi nyata (HTTPS) wajib "true".
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - content_data:/app/content
+
 volumes:
   pgdata:
+  content_data:
