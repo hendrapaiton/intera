@@ -1,5 +1,5 @@
 use intera::config::AppConfig;
-use intera::{db, web, AppState};
+use intera::{AppState, db, web};
 
 #[tokio::main]
 async fn main() {
