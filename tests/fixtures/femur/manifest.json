@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "slug": "femur",
+  "title": "Femur",
+  "summary": "Femur adalah tulang terpanjang dan terkuat pada tubuh manusia. Lesson ini mengenalkan struktur utama femur: badan (corpus), ujung proksimal yang membawa caput femoris dan trochanter major, serta ujung distal dengan dua condylus.",
+  "objectives": [
+    "Menyebutkan femur sebagai tulang terpanjang pada tubuh manusia",
+    "Mengidentifikasi caput femoris sebagai bagian proksimal yang masuk ke acetabulum",
+    "Mengidentifikasi trochanter major sebagai tonjolan lateral di daerah proksimal femur",
+    "Membedakan condylus medialis dan condylus lateralis di ujung distal femur"
+  ],
+  "estimated_minutes": 10,
+  "parts": [
+    {
+      "id": "femur",
+      "label": "Femur",
+      "description": "Tulang terpanjang dan terkuat pada tubuh manusia, membentang dari sendi panggul (hip) sampai sendi lutut. Terdiri atas ujung proksimal, corpus (badan) di tengah, dan ujung distal.",
+      "aliases": ["tulang paha", "os femoris"]
+    },
+    {
+      "id": "caput-femoris",
+      "label": "Caput femoris",
+      "description": "Kepala femur di ujung proksimal yang berbentuk bulat dan masuk ke acetabulum pada panggul, membentuk sendi panggul (articulatio coxae).",
+      "aliases": ["caput femoris", "kepala femur"]
+    },
+    {
+      "id": "trochanter-major",
+      "label": "Trochanter major",
+      "description": "Tonjolan tulang besar di sisi lateral ujung proksimal femur, tempat melekatnya otot-otot gluteus medius dan minimus serta piriformis.",
+      "aliases": ["trochanter major", "trokanter mayor"]
+    },
+    {
+      "id": "condylus-medialis",
+      "label": "Condylus medialis",
+      "description": "Tonjolan bundar di sisi medial ujung distal femur yang bersendi dengan tibia pada sendi lutut.",
+      "aliases": ["condylus medialis", "kondilus medial"]
+    },
+    {
+      "id": "condylus-lateralis",
+      "label": "Condylus lateralis",
+      "description": "Tonjolan bundar di sisi lateral ujung distal femur yang bersendi dengan tibia pada sendi lutut.",
+      "aliases": ["condylus lateralis", "kondilus lateral"]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "femur-1",
+      "type": "multiple_choice",
+      "prompt": "Tulang apa yang merupakan tulang terpanjang pada tubuh manusia?",
+      "options": [
+        {"id": "a", "text": "Tibia"},
+        {"id": "b", "text": "Femur"},
+        {"id": "c", "text": "Humerus"},
+        {"id": "d", "text": "Fibula"}
+      ],
+      "correct_option_id": "b",
+      "explanation": "Femur, tulang paha, adalah tulang terpanjang dan terkuat pada tubuh manusia, membentang dari panggul sampai lutut."
+    },
+    {
+      "id": "femur-2",
+      "type": "multiple_choice",
+      "prompt": "Bentuk caput femoris yang bulat memungkinkannya masuk ke struktur panggul mana?",
+      "options": [
+        {"id": "a", "text": "Foramen obturatum"},
+        {"id": "b", "text": "Acetabulum"},
+        {"id": "c", "text": "Cavitas glenoidalis"},
+        {"id": "d", "text": "Incisura ischiadica"}
+      ],
+      "correct_option_id": "b",
+      "explanation": "Caput femoris masuk ke acetabulum pada os coxae sehingga membentuk sendi panggul (articulatio coxae) yang dapat bergerak ke banyak arah."
+    },
+    {
+      "id": "femur-3",
+      "type": "identify_part",
+      "prompt": "Klik caput femoris pada gambar.",
+      "part_id": "caput-femoris",
+      "explanation": "Caput femoris adalah bagian proksimal femur yang bulat di sisi medial, masuk ke acetabulum panggul."
+    },
+    {
+      "id": "femur-4",
+      "type": "identify_part",
+      "prompt": "Klik trochanter major pada gambar.",
+      "part_id": "trochanter-major",
+      "explanation": "Trochanter major adalah tonjolan besar di sisi lateral ujung proksimal femur, tempat melekat otot gluteus medius dan minimus."
+    }
+  ]
+}
