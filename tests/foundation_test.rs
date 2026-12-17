@@ -21,7 +21,7 @@ fn test_config() -> AppConfig {
 async fn healthz_returns_ok() {
     let config = test_config();
     let pool = sqlx::PgPool::connect_lazy(&config.database_url).expect("lazy pool");
-    let state = AppState { pool, config };
+    let state = AppState::new(pool, config);
     let app = web::router(state);
 
     let response = app

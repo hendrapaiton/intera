@@ -9,7 +9,7 @@ async fn main() {
     let pool = db::connect(&config)
         .await
         .expect("koneksi database / migrasi gagal");
-    let state = AppState { pool, config };
+    let state = AppState::new(pool, config);
     let app = web::router(state);
 
     let addr = std::net::SocketAddr::from(([0, 0, 0, 0], port));
