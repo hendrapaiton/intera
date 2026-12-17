@@ -322,3 +322,32 @@ fn dto_serialization_never_leaks_answers() {
         explanation: String::new(),
     };
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn lesson_page_includes_bundle_when_manifest_exists(pool: PgPool) {
+    let fx = setup(pool).await;
+    let vite_dir = fx.root.join("web/dist/islands/.vite");
+    fs::create_dir_all(&vite_dir).unwrap();
+    fs::write(
+        vite_dir.join("manifest.json"),
+        r#"{"src/islands/main.tsx":{"file":"main-abc123.js","isEntry":true},"style.css":{"file":"main-abc123.css"}}"#,
+    )
+    .unwrap();
+    let res = fx
+        .app
+        .clone()
+        .oneshot(auth_req(&fx, "/lessons/femur"))
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let body = body_string(res).await;
+    assert!(
+        body.contains("src=\"/assets/islands/main-abc123.js\""),
+        "script bundle ber-hash harus dimuat sekali di head: {body}"
+    );
+    assert!(
+        body.contains("href=\"/assets/islands/main-abc123.css\""),
+        "stylesheet bundle: {body}"
+    );
+    let _ = fs::remove_dir_all(&fx.root);
+}

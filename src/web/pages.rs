@@ -6,7 +6,14 @@ use maud::{DOCTYPE, Markup, PreEscaped, html};
 use crate::content::ManifestPart;
 use crate::db::CatalogLesson;
 
-fn layout(title: &str, body: Markup) -> Markup {
+/// Tag aset island dari manifest Vite (None bila belum ada build).
+#[derive(Debug, Default)]
+pub struct AssetTags {
+    pub script_src: Option<String>,
+    pub style_href: Option<String>,
+}
+
+fn layout(title: &str, assets: &AssetTags, body: Markup) -> Markup {
     html! {
         (DOCTYPE)
         html lang="id" {
@@ -14,15 +21,22 @@ fn layout(title: &str, body: Markup) -> Markup {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1";
                 title { (title) " — Intera" }
+                @if let Some(src) = &assets.script_src {
+                    script type="module" src=(src) {}
+                }
+                @if let Some(href) = &assets.style_href {
+                    link rel="stylesheet" href=(href);
+                }
             }
             body { (body) }
         }
     }
 }
 
-pub fn login_page(csrf_token: &str) -> String {
+pub fn login_page(csrf_token: &str, assets: &AssetTags) -> String {
     layout(
         "Masuk",
+        assets,
         html! {
             main {
                 h1 { "Masuk" }
@@ -39,9 +53,10 @@ pub fn login_page(csrf_token: &str) -> String {
     .into_string()
 }
 
-pub fn register_page(csrf_token: &str) -> String {
+pub fn register_page(csrf_token: &str, assets: &AssetTags) -> String {
     layout(
         "Daftar",
+        assets,
         html! {
             main {
                 h1 { "Daftar" }
@@ -60,9 +75,10 @@ pub fn register_page(csrf_token: &str) -> String {
     .into_string()
 }
 
-pub fn catalog_page(q: &str, lessons: &[CatalogLesson]) -> String {
+pub fn catalog_page(q: &str, lessons: &[CatalogLesson], assets: &AssetTags) -> String {
     layout(
         "Katalog",
+        assets,
         html! {
             main {
                 h1 { "Katalog Lesson" }
@@ -103,9 +119,11 @@ pub fn lesson_page(
     quiz_props_json: &str,
     parts: &[ManifestPart],
     prompts: &[String],
+    assets: &AssetTags,
 ) -> String {
     layout(
         title,
+        assets,
         html! {
             header {
                 h1 { (title) }

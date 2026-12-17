@@ -127,9 +127,50 @@ fn verify_double_submit(headers: &HeaderMap, field_token: &str) -> bool {
     }
 }
 
+/// Resolve bundle island melalui manifest Vite di
+/// `<ASSETS_DIR>/islands/.vite/manifest.json` (entri `main.tsx` +
+/// berkas CSS-nya). Tanpa manifest (dev tanpa build) -> tanpa tag,
+/// layout tetap valid dengan fallback SSR.
+fn island_assets(config: &AppConfig) -> pages::AssetTags {
+    let manifest_path = config.assets_dir.join("islands/.vite/manifest.json");
+    let Ok(raw) = std::fs::read_to_string(&manifest_path) else {
+        return pages::AssetTags::default();
+    };
+    let Ok(manifest) = serde_json::from_str::<serde_json::Value>(&raw) else {
+        return pages::AssetTags::default();
+    };
+    let Some(entries) = manifest.as_object() else {
+        return pages::AssetTags::default();
+    };
+    let entry = entries.get("src/islands/main.tsx").or_else(|| {
+        entries
+            .values()
+            .find(|v| v.get("isEntry").and_then(|b| b.as_bool()) == Some(true))
+    });
+    let Some(entry) = entry else {
+        return pages::AssetTags::default();
+    };
+    let file = entry.get("file").and_then(|f| f.as_str());
+    let css = entry
+        .get("css")
+        .and_then(|c| c.as_array())
+        .and_then(|a| a.first())
+        .and_then(|c| c.as_str())
+        .or_else(|| {
+            entries.values().find_map(|v| {
+                let f = v.get("file")?.as_str()?;
+                f.ends_with(".css").then_some(f)
+            })
+        });
+    pages::AssetTags {
+        script_src: file.map(|f| format!("/assets/islands/{f}")),
+        style_href: css.map(|f| format!("/assets/islands/{f}")),
+    }
+}
+
 async fn login_page(State(state): State<AppState>) -> Response {
     let token = Csrf::issue();
-    let body = pages::login_page(&token);
+    let body = pages::login_page(&token, &island_assets(&state.config));
     (
         [(
             header::SET_COOKIE,
@@ -142,7 +183,7 @@ async fn login_page(State(state): State<AppState>) -> Response {
 
 async fn register_page(State(state): State<AppState>) -> Response {
     let token = Csrf::issue();
-    let body = pages::register_page(&token);
+    let body = pages::register_page(&token, &island_assets(&state.config));
     (
         [(
             header::SET_COOKIE,
@@ -290,7 +331,11 @@ async fn catalog(
     match db::list_catalog(&state.pool, user.id, q).await {
         Ok(lessons) => (
             [(header::CACHE_CONTROL, "private, max-age=0, must-revalidate")],
-            Html(pages::catalog_page(q, &lessons)),
+            Html(pages::catalog_page(
+                q,
+                &lessons,
+                &island_assets(&state.config),
+            )),
         )
             .into_response(),
         Err(e) => text_response(StatusCode::INTERNAL_SERVER_ERROR, &format!("error: {e}")),
@@ -383,6 +428,7 @@ async fn lesson(
         &quiz_json,
         &data.manifest.parts,
         &prompts,
+        &island_assets(&state.config),
     );
     let mut res = Html(body).into_response();
     res.headers_mut().insert(
