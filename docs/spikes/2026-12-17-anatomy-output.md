@@ -153,6 +153,33 @@ Global Constraints mengunci `style-src 'self' 'unsafe-inline'` apa adanya.
   membutuhkannya, isolasi origin wajib ditinjau ulang sebelum Fase 1
   (spec §3 anti-goal) — flag ini dicatat sebagai risiko gate, bukan temuan.
 
+## Re-verifikasi empiris (2026-12-17, Rust developer)
+
+Spike dijalankan ulang dengan contoh throwaway ber-assert
+(`cargo run --example spike_sanitize`, exit 0, lalu contoh dihapus kembali)
+untuk menutup dua Minor review Task 0 pertama — bukan lagi klaim tanpa log:
+
+- Invarian §6.2 fixture terverifikasi programatis: slug = nama direktori,
+  5 part unik dan masing-masing persis 1× sebagai `data-part-id="…"`,
+  4 soal (id unik, semua ber-`explanation`), MC ≥2 opsi unik dengan
+  `correct_option_id` valid, `identify_part` menunjuk part valid,
+  0 `<script>`/`<style>`/`on*`/`javascript:`, tepat 8 atribut `style`.
+- Pass 1 (`ammonia::clean`): seluruh SVG ter-strip (`data-part-id` = 0),
+  prosa (`<h1>` dst.) selamat — menegaskan Task 2 wajib `Builder`.
+- Pass 2 (`Builder`): kelima `data-part-id` selamat 1×, `viewBox` utuh,
+  8 `style` selamat, komentar ter-strip.
+- **Tag kandidat kini teruji empiris** (Minor #1 review pertama): snippet
+  sintetis `ellipse, line, polyline, polygon, tspan, g, defs` semuanya
+  selamat lewat Builder yang sama. Tetap kandidat untuk output nyata —
+  Task 2 wajib menguji ulang dengan fixture berbahaya, bukan mewarisi ini.
+- **Atribut `id` kini dipin eksplisit** (Minor #2): `id` ditambahkan sebagai
+  atribut generik + per-tag `section`; output mempertahankan
+  `<section class="lesson" id="femur">`. (Hitungan substring `id="femur"`
+  = 2 karena ikut cocok di dalam `data-part-id="femur"` — bukan duplikasi.)
+- Catatan hitung: penyebutan `data-part-id` di dalam komentar HTML fixture
+  tidak dihitung sebagai kemunculan part; yang dihitung adalah
+  `data-part-id="…"` persis.
+
 ## Yang masih harus diverifikasi pada contoh nyata (gate)
 
 1. Tag/atribut riil skill (termasuk `<style>`/class-based styling, `defs`/`use`
