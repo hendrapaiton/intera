@@ -1,8 +1,10 @@
 //! Tipe domain konten: `Manifest` (artefak skill anatomy), validasi
 //! terhadap fragmen tersanitasi, dan `content_sha256`.
 
+pub mod ingest;
 pub mod sanitize;
 
+pub use ingest::{IngestError, IngestOutcome, publish, rollback};
 pub use sanitize::{extract_part_ids, sanitize_fragment};
 
 use std::collections::{HashMap, HashSet};

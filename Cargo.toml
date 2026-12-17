@@ -18,3 +18,5 @@ html5ever = "0.40"
 markup5ever = "0.40"
 markup5ever_rcdom = "0.40"
 sha2 = "0.10"
+clap = { version = "4", features = ["derive"] }
+thiserror = "2"
