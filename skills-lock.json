@@ -1,11 +1,11 @@
 {
   "skills": {
     "find-skills": {
-      "commit": "226a5e0b7f203ee8522a5232e621af0b220a14fe",
-      "computedHash": "583835b59e8154bcc3ffac9cdd89c8f4e5d15524ef69d3a603964a71eb30740f",
+      "commit": "aa68c188ed117887708f51c7cc051a837e2f955f",
+      "computedHash": "eef1286b68248a1e06278bc21833a44f61d0bc9bea17a3191cc2a254b15313c7",
       "installMode": "copy",
-      "skillPath": "skills/public/find-skills/SKILL.md",
-      "source": "bytedance/deer-flow",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
       "sourceType": "github"
     }
   },

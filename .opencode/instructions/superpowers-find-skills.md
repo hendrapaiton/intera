@@ -8,14 +8,15 @@ Project ini memasang dua lapis kemampuan OpenCode:
    systematic-debugging, subagent-driven-development, verification-before-completion, dll.)
    dan bootstrap `using-superpowers` di setiap sesi top-level.
 2. **find-skills** (skill project-local di `.opencode/skills/find-skills/`, sumber
-   `bytedance/deer-flow`, tercatat di `skills-lock.json`):
+   resmi `vercel-labs/skills`, tercatat di `skills-lock.json`):
    Mencari dan memverifikasi skill eksternal dari ekosistem `npx skills` / skills.sh.
    Semua skill proyek disimpan seragam di `.opencode/skills/` — OpenCode
    menemukannya otomatis sebagai source project `.opencode/skills`,
    jadi tidak perlu entri `skills` di `opencode.json` mana pun.
-   Karena berada di source project, versi ini didahulukan atas versi global
-   `~/.agents/skills/find-skills` (versi Vercel) untuk proyek ini — sesuai aturan
-   precedence OpenCode.
+   Karena berada di source project, salinan ini didahulukan atas versi global
+   `~/.agents/skills/find-skills` untuk proyek ini — sesuai aturan precedence
+   OpenCode. Keduanya dari sumber Vercel yang sama; salinan proyek adalah
+   snapshot yang terkunci lewat `skills-lock.json`.
 
 ## Urutan workflow untuk setiap tugas
 
@@ -47,13 +48,13 @@ Project ini memasang dua lapis kemampuan OpenCode:
    workflow Superpowers — jangan melewatkan brainstorming/planning/TDD/verification
    hanya karena skill domain sudah ditemukan.
 
-## Override khusus proyek ini (abaikan instruksi DeerFlow bawaan find-skills)
+## Catatan versi Vercel
 
-File `.opencode/skills/find-skills/SKILL.md` versi ByteDance berisi Step 4 khusus
-DeerFlow (`scripts/install-skill.sh`, syarat `deer-flow.code-workspace`, alur import
-`.skill` admin, `/mnt/skills`). **Instruksi itu tidak berlaku di proyek ini** dan
-`install-skill.sh` tidak boleh dijalankan di sini. Gunakan selalu perintah
-`npx skills add ... -a opencode -p -y --copy` di atas (PowerShell/Windows).
+`.opencode/skills/find-skills/SKILL.md` adalah versi resmi Vercel tanpa tambahan
+khusus harness lain (tidak ada `scripts/install-skill.sh`). Skill ini menyarankan
+instalasi global (`-g`); untuk proyek ini gunakan selalu mode project-local
+`npx skills add ... -a opencode -p -y --copy` lalu pindahkan hasilnya ke
+`.opencode/skills/` seperti langkah 3 di atas (PowerShell/Windows).
 
 ## Kapan tidak perlu find-skills
 
