@@ -1,0 +1,22 @@
+[data-part-id] {
+  cursor: pointer;
+}
+
+[data-part-id].part-active {
+  outline: 3px solid #b45309;
+  outline-offset: 2px;
+}
+
+[data-part-id]:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.svg-explorer-panel,
+.quiz-island-panel {
+  border: 1px solid #d6d3cd;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-top: 0.75rem;
+  background: #fffdf7;
+}

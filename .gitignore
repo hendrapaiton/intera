@@ -1,5 +1,12 @@
+# Environment (rahasia lokal; gunakan .env.example sebagai template)
+/.env
+
 # Rust build artifacts
 /target/
+
+# Web frontend (node_modules terinstall lokal; dist hasil build Vite)
+/web/node_modules/
+/web/dist/
 **/*.rs.bk
 
 # JetBrains IDE (RustRover / IntelliJ / WebStorm / Fleet / dll.)

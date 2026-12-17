@@ -1,0 +1,11 @@
+.git
+target
+web/node_modules
+web/dist
+content
+.env
+.idea
+.superpowers
+docs
+tests
+*.log
