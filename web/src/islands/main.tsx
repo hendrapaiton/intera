@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
+import { QuizIsland } from "./QuizIsland";
 import { SvgExplorer } from "./SvgExplorer";
-import type { SvgExplorerProps } from "./types";
+import type { QuizIslandProps, SvgExplorerProps } from "./types";
 import "./islands.css";
 
 /**
@@ -13,11 +14,11 @@ export function mountIslands(): void {
   document.querySelectorAll<HTMLElement>("[data-island]").forEach((container) => {
     if (container.dataset.islandMounted) return;
     const name = container.dataset.island;
-    if (name !== "svg-explorer") return;
+    if (name !== "svg-explorer" && name !== "quiz-island") return;
 
-    let props: SvgExplorerProps;
+    let props: SvgExplorerProps | QuizIslandProps;
     try {
-      props = JSON.parse(container.dataset.props ?? "{}") as SvgExplorerProps;
+      props = JSON.parse(container.dataset.props ?? "{}");
     } catch (err) {
       console.error(`[intera] data-props tidak valid untuk ${name}:`, err);
       return;
@@ -25,7 +26,11 @@ export function mountIslands(): void {
     container.dataset.islandMounted = "true";
     const mount = document.createElement("div");
     container.appendChild(mount);
-    createRoot(mount).render(<SvgExplorer {...props} />);
+    if (name === "svg-explorer") {
+      createRoot(mount).render(<SvgExplorer {...(props as SvgExplorerProps)} />);
+    } else {
+      createRoot(mount).render(<QuizIsland {...(props as QuizIslandProps)} />);
+    }
   });
 }
 
