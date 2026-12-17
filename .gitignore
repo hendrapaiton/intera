@@ -1,0 +1,11 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# JetBrains IDE (RustRover / IntelliJ / WebStorm / Fleet / dll.)
+.idea/
+.idea_modules/
+*.iml
+*.iws
+out/
+.fleet/

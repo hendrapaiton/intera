@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "find-skills": {
+      "commit": "226a5e0b7f203ee8522a5232e621af0b220a14fe",
+      "computedHash": "583835b59e8154bcc3ffac9cdd89c8f4e5d15524ef69d3a603964a71eb30740f",
+      "installMode": "copy",
+      "skillPath": "skills/public/find-skills/SKILL.md",
+      "source": "bytedance/deer-flow",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
